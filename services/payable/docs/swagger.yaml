@@ -1,0 +1,149 @@
+basePath: /v1
+definitions:
+  domain.CreatePaymentRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      currency:
+        type: string
+      description:
+        type: string
+      vendor_id:
+        type: string
+    type: object
+  domain.Payment:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      created_at:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.PaymentStatus'
+      updated_at:
+        type: string
+      vendor_id:
+        type: string
+    type: object
+  domain.PaymentStatus:
+    enum:
+    - DRAFT
+    - CONFIRMED
+    - RECORDED
+    type: string
+    x-enum-varnames:
+    - StatusDraft
+    - StatusConfirmed
+    - StatusRecorded
+  domain.UpdatePaymentStatusRequest:
+    properties:
+      status:
+        type: string
+    type: object
+host: localhost:8085
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Creates Payment Receipts (vendor payments) for the microservices challenge.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Payable Service API
+  version: "1.0"
+paths:
+  /v1/payments:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Payment'
+            type: array
+      summary: List vendor payments
+      tags:
+      - payments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment details
+        in: body
+        name: payment
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreatePaymentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Payment'
+      summary: Create vendor payment
+      tags:
+      - payments
+  /v1/payments/{id}:
+    get:
+      parameters:
+      - description: Payment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Payment'
+      summary: Get payment by ID
+      tags:
+      - payments
+  /v1/payments/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New status
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UpdatePaymentStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Payment'
+      summary: Update payment status
+      tags:
+      - payments
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

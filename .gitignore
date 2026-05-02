@@ -1,0 +1,31 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/services/*/cmd/main
+/gateway/cmd/main
+
+# Go
+vendor/
+*.test
+*.out
+go.work
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Environment (keep .env.example, not .env with real secrets)
+.env
+**/config.yaml

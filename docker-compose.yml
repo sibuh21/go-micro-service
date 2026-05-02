@@ -1,0 +1,226 @@
+
+services:
+  # ─── Infrastructure ────────────────────────────────────────
+
+  postgres-auth:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: auth_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-contact:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: contact_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_contact_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d contact_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-finance:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: finance_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_finance_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d finance_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-receivable:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: receivable_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_receivable_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d receivable_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-payable:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: payable_db
+    ports:
+      - "5437:5432"
+    volumes:
+      - postgres_payable_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d payable_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: always
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_ERLANG_COOKIE: "supersecretcookie123"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # ─── Microservices ─────────────────────────────────────────
+
+  auth:
+    build:
+      context: ./
+      dockerfile: services/auth/Dockerfile
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: postgres-auth
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: auth_db
+      JWT_SECRET: ${JWT_SECRET}
+    # ports:
+    #   - "8081:8081"
+
+  contact:
+    build:
+      context: ./
+      dockerfile: services/contact/Dockerfile
+    depends_on:
+      postgres-contact:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: postgres-contact
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: contact_db
+    # ports:
+    #   - "8082:8082"
+
+  finance:
+    build:
+      context: ./
+      dockerfile: services/finance/Dockerfile
+    depends_on:
+      postgres-finance:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: postgres-finance
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: finance_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    # ports:
+    #   - "8083:8083"
+
+  receivable:
+    build:
+      context: ./
+      dockerfile: services/receivable/Dockerfile
+    depends_on:
+      postgres-receivable:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: postgres-receivable
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: receivable_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      CONTACT_SERVICE_URL: http://contact:8082
+    # ports:
+    #   - "8084:8084"
+
+  payable:
+    build:
+      context: ./
+      dockerfile: services/payable/Dockerfile
+    depends_on:
+      postgres-payable:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: postgres-payable
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: payable_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      CONTACT_SERVICE_URL: http://contact:8082
+    # ports:
+    #   - "8085:8085"
+
+  # ─── API Gateway ───────────────────────────────────────────
+
+  gateway:
+    build:
+      context: ./
+      dockerfile: gateway/Dockerfile
+    depends_on:
+      - auth
+      - contact
+      - finance
+      - receivable
+      - payable
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_SERVICE_URL: http://auth:8081
+      CONTACT_SERVICE_URL: http://contact:8082
+      FINANCE_SERVICE_URL: http://finance:8083
+      RECEIVABLE_SERVICE_URL: http://receivable:8084
+      PAYABLE_SERVICE_URL: http://payable:8085
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_auth_data:
+  postgres_contact_data:
+  postgres_finance_data:
+  postgres_receivable_data:
+  postgres_payable_data:
+  rabbitmq_data:

@@ -1,0 +1,65 @@
+scalar Time
+
+type Customer {
+  id: ID!
+  name: String!
+  email: String!
+  phone: String!
+  address: String!
+  createdAt: Time!
+  updatedAt: Time!
+}
+
+type Vendor {
+  id: ID!
+  name: String!
+  email: String!
+  phone: String!
+  address: String!
+  createdAt: Time!
+  updatedAt: Time!
+}
+
+input CreateCustomerRequest {
+  name: String!
+  email: String!
+  phone: String!
+  address: String!
+}
+
+input UpdateCustomerRequest {
+  name: String
+  email: String
+  phone: String
+  address: String
+}
+
+input CreateVendorRequest {
+  name: String!
+  email: String!
+  phone: String!
+  address: String!
+}
+
+input UpdateVendorRequest {
+  name: String
+  email: String
+  phone: String
+  address: String
+}
+
+type Query {
+  customers: [Customer!]!
+  customer(id: ID!): Customer
+  vendors: [Vendor!]!
+  vendor(id: ID!): Vendor
+}
+
+type Mutation {
+  createCustomer(input: CreateCustomerRequest!): Customer!
+  updateCustomer(id: ID!, input: UpdateCustomerRequest!): Customer!
+  deleteCustomer(id: ID!): Boolean!
+  createVendor(input: CreateVendorRequest!): Vendor!
+  updateVendor(id: ID!, input: UpdateVendorRequest!): Vendor!
+  deleteVendor(id: ID!): Boolean!
+}

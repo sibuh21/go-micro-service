@@ -1,0 +1,216 @@
+basePath: /v1
+definitions:
+  domain.Account:
+    properties:
+      balance:
+        type: number
+      created_at:
+        type: string
+      currency:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  domain.CreateAccountRequest:
+    properties:
+      currency:
+        type: string
+      name:
+        type: string
+    type: object
+  domain.PaginatedTransactions:
+    properties:
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+      transactions:
+        items:
+          $ref: '#/definitions/domain.Transaction'
+        type: array
+    type: object
+  domain.Transaction:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      reference_id:
+        description: receipt or payment ID
+        type: string
+      reference_type:
+        description: '"receivable" or "payable"'
+        type: string
+      transaction_type:
+        $ref: '#/definitions/domain.TransactionType'
+    type: object
+  domain.TransactionType:
+    enum:
+    - CREDIT
+    - DEBIT
+    type: string
+    x-enum-comments:
+      TransactionTypeCredit: 'Receivable: increase balance'
+      TransactionTypeDebit: 'Payable: decrease balance'
+    x-enum-descriptions:
+    - 'Receivable: increase balance'
+    - 'Payable: decrease balance'
+    x-enum-varnames:
+    - TransactionTypeCredit
+    - TransactionTypeDebit
+  domain.UpdateAccountRequest:
+    properties:
+      name:
+        type: string
+    type: object
+host: localhost:8083
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Manages Accounts, Balances, and Transaction History for the microservices
+    challenge.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Finance Service API
+  version: "1.0"
+paths:
+  /v1/accounts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Account'
+            type: array
+      summary: List accounts
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account details
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Account'
+      summary: Create account
+      tags:
+      - accounts
+  /v1/accounts/{id}:
+    delete:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Delete account
+      tags:
+      - accounts
+    get:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Account'
+      summary: Get account by ID
+      tags:
+      - accounts
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UpdateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Account'
+      summary: Update account
+      tags:
+      - accounts
+  /v1/accounts/{id}/transactions:
+    get:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.PaginatedTransactions'
+      summary: Get transaction history
+      tags:
+      - accounts
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

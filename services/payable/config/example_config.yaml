@@ -1,0 +1,16 @@
+server:
+  port: "8085"
+  read_timeout: "10s"
+  write_timeout: "10s"
+  idle_timeout: "60s"
+  request_timeout: "1m"
+
+database:
+  user: "postgres"
+  password: "password"
+  host: "payable_db"
+  port: "5432"
+  name: "payable_db"
+
+rabbitmq:
+  url: "amqp://guest:guest@rabbitmq:5672/"

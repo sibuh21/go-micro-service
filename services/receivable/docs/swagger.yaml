@@ -1,0 +1,150 @@
+basePath: /v1
+definitions:
+  domain.CreateReceiptRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      currency:
+        type: string
+      customer_id:
+        type: string
+      description:
+        type: string
+    type: object
+  domain.Receipt:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      created_at:
+        type: string
+      currency:
+        type: string
+      customer_id:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.ReceiptStatus'
+      updated_at:
+        type: string
+    type: object
+  domain.ReceiptStatus:
+    enum:
+    - DRAFT
+    - CONFIRMED
+    - RECORDED
+    type: string
+    x-enum-varnames:
+    - StatusDraft
+    - StatusConfirmed
+    - StatusRecorded
+  domain.UpdateReceiptStatusRequest:
+    properties:
+      status:
+        type: string
+    type: object
+host: localhost:8084
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Creates Receipts of Payment (customer receipts) for the microservices
+    challenge.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Receivable Service API
+  version: "1.0"
+paths:
+  /v1/receipts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Receipt'
+            type: array
+      summary: List receipts
+      tags:
+      - receipts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Receipt details
+        in: body
+        name: receipt
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreateReceiptRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Receipt'
+      summary: Create receipt of payment
+      tags:
+      - receipts
+  /v1/receipts/{id}:
+    get:
+      parameters:
+      - description: Receipt ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Receipt'
+      summary: Get receipt by ID
+      tags:
+      - receipts
+  /v1/receipts/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Receipt ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New status
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UpdateReceiptStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Receipt'
+      summary: Update receipt status
+      tags:
+      - receipts
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

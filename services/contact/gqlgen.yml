@@ -1,0 +1,55 @@
+# Where are all the schema files located? amygdala will look for them in the current directory and any subdirectories.
+schema:
+  - graph/*.graphqls
+
+# Where should the generated server code go?
+exec:
+  filename: graph/generated.go
+  package: graph
+
+# Where should any data models live?
+# Since we are using existing domain models, we will configure them in the models section below.
+model:
+  filename: graph/model/models_gen.go
+  package: model
+
+# Where should the resolver implementations go?
+resolver:
+  layout: follow-schema
+  dir: graph
+  package: graph
+
+# gqlgen will search for each type in the schema in these go packages
+# if it isn't found, it will generate a new model in the model package above.
+autobind:
+  - "contact-service/internal/domain"
+
+# This section declares standard graphql scalars.
+# They will be mapped to the corresponding go types.
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+      - github.com/99designs/gqlgen/graphql.Int32
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+      - github.com/99designs/gqlgen/graphql.Int32
+  Time:
+    model:
+      - github.com/99designs/gqlgen/graphql.Time
+  Customer:
+    model: contact-service/internal/domain.Customer
+  Vendor:
+    model: contact-service/internal/domain.Vendor
+  CreateCustomerRequest:
+    model: contact-service/internal/domain.CreateCustomerRequest
+  UpdateCustomerRequest:
+    model: contact-service/internal/domain.UpdateCustomerRequest
+  CreateVendorRequest:
+    model: contact-service/internal/domain.CreateVendorRequest
+  UpdateVendorRequest:
+    model: contact-service/internal/domain.UpdateVendorRequest

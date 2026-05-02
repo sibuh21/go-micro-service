@@ -1,0 +1,13 @@
+server:
+  port: "8082"
+  read_timeout: "10s"
+  write_timeout: "10s"
+  idle_timeout: "60s"
+  request_timeout: "1m"
+
+database:
+  user: "postgres"
+  password: "password"
+  host: "contact_db"
+  port: "5432"
+  name: "contact_db"

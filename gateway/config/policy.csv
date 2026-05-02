@@ -1,0 +1,28 @@
+g, finance_manager, finance_manager
+g, accountant, accountant
+
+# p, role, route_path, HTTP_method
+# -------------------------------------------------------------
+# 1. Finance Manager Permissions (Full Access)
+p, finance_manager, /v1/accounts, (GET|POST|PUT|DELETE)
+p, finance_manager, /v1/accounts/*, (GET|POST|PUT|DELETE)
+p, finance_manager, /v1/receipts, (GET|POST|PATCH)
+p, finance_manager, /v1/receipts/*, (GET|POST|PATCH)
+p, finance_manager, /v1/payments, (GET|POST|PATCH)
+p, finance_manager, /v1/payments/*, (GET|POST|PATCH)
+
+# Also needs access to GraphQL endpoints for contact
+p, finance_manager, /query, POST
+p, finance_manager, /query/*, POST
+
+# 2. Accountant Permissions (View transactions, create receipts/payments)
+p, accountant, /v1/accounts, GET
+p, accountant, /v1/accounts/*, GET
+p, accountant, /v1/receipts, (GET|POST)
+p, accountant, /v1/receipts/*, (GET|PATCH)
+p, accountant, /v1/payments, (GET|POST)
+p, accountant, /v1/payments/*, (GET|PATCH)
+
+# Also needs access to GraphQL endpoints for contact
+p, accountant, /query, POST
+p, accountant, /query/*, POST
